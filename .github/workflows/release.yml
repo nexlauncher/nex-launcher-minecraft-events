@@ -31,10 +31,15 @@ jobs:
         run: |
           V=$(node -p "require('./package.json').version")
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          # Una versión solo cuenta como publicada si incluye latest.yml (lo que usan las actualizaciones automáticas).
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'latest.yml'; then
             echo "La versión v$V ya está publicada: no hay nada que hacer."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
+            if gh release view "v$V" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              echo "La release v$V está incompleta (falta el instalador): se elimina y se vuelve a publicar."
+              gh release delete "v$V" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            fi
             echo "Publicando la versión v$V"
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
