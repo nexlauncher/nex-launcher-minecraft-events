@@ -51,11 +51,13 @@ npm start
 
 ### Publicar una versión nueva (con actualización automática)
 
-1. Cambia `"version"` en `package.json` (por ejemplo, de `1.0.0` a `1.0.1`).
-2. Sube el cambio a `main`.
+Sube tus cambios a `main` y listo:
 
-GitHub Actions detecta la versión nueva, compila el instalador en Windows y lo publica en **Releases** como `v1.0.1`.
-Los launchers instalados se actualizan solos. Si subes cambios sin cambiar la versión, no se publica nada.
+- GitHub **sube la versión sola** (1.0.0 → 1.0.1 → 1.0.2…), compila el instalador en Windows y lo publica en **Releases**.
+- Los launchers instalados se actualizan solos.
+- Los cambios que solo tocan documentación (`*.md`, `docs/`, `examples/`) o el workflow (`.github/`) no publican nada.
+- Para un salto grande (por ejemplo, `2.0.0`), cambia `"version"` en `package.json` y se respetará; a partir de ahí seguirá con 2.0.1, 2.0.2…
+- También puedes publicar a mano desde la pestaña **Actions → Publicar launcher → Run workflow**.
 
 ### Crear instaladores en tu PC
 

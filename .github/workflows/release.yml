@@ -1,13 +1,19 @@
-# Publica una versión nueva del launcher:
-#   1. Sube "version" en package.json (por ejemplo 1.0.1)
-#   2. Sube el cambio a main
-# Si esa versión aún no está publicada, GitHub compila el instalador en Windows,
-# crea la release vX.Y.Z y los launchers instalados se actualizan solos.
+# Publica automáticamente una versión nueva del launcher en cada subida a main.
+#   · La versión sube sola: 1.0.0 → 1.0.1 → 1.0.2 …
+#   · Para un salto grande (p. ej. 2.0.0), ponlo en "version" de package.json y se respeta.
+#   · Los cambios solo de documentación o de este workflow no publican nada.
+# GitHub compila el instalador en Windows, crea la release vX.Y.Z y los
+# launchers instalados se actualizan solos.
 name: Publicar launcher
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'examples/**'
+      - '.github/**'
   workflow_dispatch:
 
 permissions:
@@ -25,28 +31,35 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: ¿Hay versión nueva?
+      - name: Calcular la versión nueva
         id: version
         shell: bash
         run: |
-          V=$(node -p "require('./package.json').version")
+          # Última versión publicada de verdad (con latest.yml); los borradores no cuentan.
+          LATEST=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '[.[] | select(.draft == false) | select([.assets[].name] | index("latest.yml") != null) | .tag_name | ltrimstr("v")] | first // ""')
+          PKG=$(node -p "require('./package.json').version")
+          V=$(node -e '
+            const [latest, pkg] = process.argv.slice(1);
+            const p = v => v.split(".").map(Number);
+            const gt = (a, b) => { for (let i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] > b[i]; } return false; };
+            if (!latest || gt(p(pkg), p(latest))) { console.log(pkg); }
+            else { const [ma, mi, pa] = p(latest); console.log(`${ma}.${mi}.${pa + 1}`); }
+          ' "$LATEST" "$PKG")
+          echo "Última publicada: ${LATEST:-ninguna} · package.json: $PKG · nueva: $V"
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          # Releases de esta versión: completas (con latest.yml) e incompletas.
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          # Si un intento anterior de esta versión falló a medias, se limpia su release incompleta.
           gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-            --jq ".[] | select(.tag_name == \"v$V\") | \"\(.id) \([.assets[].name] | index(\"latest.yml\") != null)\"" > releases.txt
-          cat releases.txt
-          # Las incompletas (de un fallo anterior o duplicadas) se eliminan siempre.
-          { grep ' false$' releases.txt || true; } | cut -d' ' -f1 | while read -r id; do
+            --jq ".[] | select(.tag_name == \"v$V\") | select([.assets[].name] | index(\"latest.yml\") == null) | .id" |
+          while read -r id; do
             echo "Eliminando release incompleta $id"
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
           done
-          if grep -q ' true$' releases.txt; then
-            echo "La versión v$V ya está publicada: no hay nada que hacer."
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "Publicando la versión v$V"
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          fi
+
+      - name: Aplicar la versión
+        shell: bash
+        run: npm version "${{ steps.version.outputs.version }}" --no-git-tag-version --allow-same-version
 
       - uses: actions/setup-node@v5
         if: steps.version.outputs.publish == 'true'
