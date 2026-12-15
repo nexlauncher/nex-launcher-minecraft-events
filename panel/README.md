@@ -12,7 +12,7 @@ no se apaga y guarda los datos (Durable Objects con SQLite).
 2. Ve a **Workers & Pages → Create → Import a repository** (Importar un repositorio).
 3. Conecta tu GitHub y elige el repositorio **nex-launcher-minecraft-events**.
 4. En la configuración:
-   - **Project name:** `nova-craft-panel` (tiene que ser exactamente este).
+   - **Project name:** `nex-launcher-minecraft-events` (el que propone Cloudflare; tiene que coincidir con `name` en `wrangler.jsonc`).
    - **Root directory / Path:** `panel`
    - Deja el comando de despliegue como viene (`npx wrangler deploy`).
 5. Pulsa **Deploy** y espera a que termine (1-2 minutos).
@@ -21,7 +21,7 @@ no se apaga y guarda los datos (Durable Objects con SQLite).
    - **Type:** `Secret` · **Name:** `ADMIN_KEY` · **Value:** una clave de **al menos 16 caracteres**
      (usa un generador de contraseñas y guárdala en tu gestor).
    - Pulsa **Deploy** para guardar.
-7. Abre la dirección que te da Cloudflare (algo como `https://nova-craft-panel.TU-USUARIO.workers.dev`):
+7. Abre la dirección que te da Cloudflare (algo como `https://nex-launcher-minecraft-events.TU-USUARIO.workers.dev`):
    entrarás al panel. Inicia sesión con tu clave y **activa la verificación en dos pasos** en *Seguridad*.
 
 A partir de ahí, cada vez que se suba un cambio de la carpeta `panel/` a GitHub, Cloudflare lo actualiza solo.
@@ -31,7 +31,7 @@ A partir de ahí, cada vez que se suba un cambio de la carpeta `panel/` a GitHub
 Pon la dirección del panel en `src/config/launcher.json` del launcher:
 
 ```json
-{ "apiUrl": "https://nova-craft-panel.TU-USUARIO.workers.dev" }
+{ "apiUrl": "https://nex-launcher-minecraft-events.TU-USUARIO.workers.dev" }
 ```
 
 Al subirlo a `main` se publica una versión nueva del launcher y todos los jugadores se conectan solos al panel.
