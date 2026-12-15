@@ -82,7 +82,7 @@
         "provider": "github",
         "owner": "nexlauncher",
         "repo": "nex-launcher-minecraft-events",
-        "releaseType": "release"
+        "releaseType": "draft"
       }
     ]
   },

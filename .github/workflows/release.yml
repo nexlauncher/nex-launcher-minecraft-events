@@ -20,26 +20,30 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v5
 
       - name: ¿Hay versión nueva?
         id: version
         shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           V=$(node -p "require('./package.json').version")
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          # Una versión solo cuenta como publicada si incluye latest.yml (lo que usan las actualizaciones automáticas).
-          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'latest.yml'; then
+          # Releases de esta versión: completas (con latest.yml) e incompletas.
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.tag_name == \"v$V\") | \"\(.id) \([.assets[].name] | index(\"latest.yml\") != null)\"" > releases.txt
+          cat releases.txt
+          # Las incompletas (de un fallo anterior o duplicadas) se eliminan siempre.
+          { grep ' false$' releases.txt || true; } | cut -d' ' -f1 | while read -r id; do
+            echo "Eliminando release incompleta $id"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          done
+          if grep -q ' true$' releases.txt; then
             echo "La versión v$V ya está publicada: no hay nada que hacer."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
-            if gh release view "v$V" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-              echo "La release v$V está incompleta (falta el instalador): se elimina y se vuelve a publicar."
-              gh release delete "v$V" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
-            fi
             echo "Publicando la versión v$V"
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
@@ -54,22 +58,26 @@ jobs:
         if: steps.version.outputs.publish == 'true'
         run: npm ci
 
-      - name: Crear la etiqueta de la versión
+      - name: Crear la etiqueta y la release en borrador
         if: steps.version.outputs.publish == 'true'
         shell: bash
         run: |
-          TAG="v${{ steps.version.outputs.version }}"
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
-            echo "La etiqueta $TAG ya existe."
-          else
+          V="${{ steps.version.outputs.version }}"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/v$V" > /dev/null; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "$TAG" -m "Nex Launcher ${{ steps.version.outputs.version }}"
-            git push origin "$TAG"
+            git tag -a "v$V" -m "Nex Launcher $V"
+            git push origin "v$V"
           fi
+          # Un único borrador: todos los archivos se suben a él (evita releases duplicadas).
+          gh release create "v$V" --draft --verify-tag --title "Nex Launcher $V" \
+            --notes "Descarga **NexLauncher-Setup-$V.exe** y ábrelo. Si Windows muestra «Windows protegió tu PC», pulsa **Más información → Ejecutar de todas formas**. Los launchers ya instalados se actualizan solos."
 
-      - name: Compilar y publicar instalador
+      - name: Compilar y subir el instalador
         if: steps.version.outputs.publish == 'true'
         run: npx electron-builder --win nsis --x64 --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar la release
+        if: steps.version.outputs.publish == 'true'
+        shell: bash
+        run: gh release edit "v${{ steps.version.outputs.version }}" --draft=false --latest
