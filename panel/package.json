@@ -1,0 +1,13 @@
+{
+  "name": "nova-craft-panel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Panel de administración de Nex Launcher en Cloudflare Workers (gratis)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

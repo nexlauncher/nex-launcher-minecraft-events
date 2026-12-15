@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Nex Panel</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <!-- ═════════ Login ═════════ -->
+  <div class="login" id="login" hidden>
+    <div class="login-card">
+      <div class="login-art"><img src="assets/logo.png" alt=""><i></i><i></i></div>
+      <h1>Nex Panel</h1>
+      <p>Administración de Nex Launcher</p>
+      <form id="login-form" autocomplete="off">
+        <div class="step" id="step-key">
+          <label class="field"><span>Clave de administración</span>
+            <input type="password" id="login-key" autocomplete="current-password" required></label>
+        </div>
+        <div class="step" id="step-otp" hidden>
+          <label class="field"><span>Código de tu app de verificación</span>
+            <input class="otp" id="login-otp" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code"></label>
+        </div>
+        <div class="form-error" id="login-error"></div>
+        <button class="btn primary wide" type="submit" id="login-btn">Entrar</button>
+      </form>
+      <div class="login-foot"><svg><use href="#i-lock"/></svg>Conexión protegida · sesión de 12 h como máximo</div>
+    </div>
+  </div>
+
+  <!-- ═════════ App ═════════ -->
+  <div class="app" id="app" hidden>
+    <aside class="side">
+      <div class="brand"><img src="assets/logo.png" alt=""><div><b>NEX</b><span>PANEL</span></div></div>
+      <nav id="nav">
+        <a data-view="overview" class="active"><svg><use href="#i-grid"/></svg>Resumen</a>
+        <a data-view="events"><svg><use href="#i-trophy"/></svg>Eventos</a>
+        <a data-view="codes"><svg><use href="#i-ticket"/></svg>Códigos</a>
+        <a data-view="hub"><svg><use href="#i-megaphone"/></svg>Anuncio</a>
+        <a data-view="security"><svg><use href="#i-shield"/></svg>Seguridad<b class="nav-warn" id="nav-sec-warn" hidden>!</b></a>
+        <a data-view="audit"><svg><use href="#i-list"/></svg>Registro</a>
+      </nav>
+      <div class="side-foot">
+        <div class="live"><i></i><span id="live-count">0</span> launchers conectados</div>
+        <button class="btn ghost wide" id="logout"><svg><use href="#i-logout"/></svg>Cerrar sesión</button>
+      </div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+
+  <!-- ═════════ Modal genérico ═════════ -->
+  <div class="modal-root" id="modal" hidden>
+    <div class="modal" id="modal-box"></div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M14 6v2M14 11v2M14 16v2"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 5V5L7 10H4a1 1 0 0 0-1 1ZM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h11"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.9M6.6 6.6A17 17 0 0 0 2.5 12S6 19 12 19a9.5 9.5 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-5-5Z"/><path d="M9 11 5 10l3-4h4M13 15l1 4 4-3v-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5 12 15l5-4.5M4 19h16"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.8-4M4 4v4h4M4 13a8 8 0 0 0 14.8 4M20 20v-4h-4"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7Z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></symbol>
+  </svg>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

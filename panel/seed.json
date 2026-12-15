@@ -1,0 +1,67 @@
+{
+  "hub": {
+    "name": "NOVA CRAFT",
+    "announcement": ""
+  },
+  "events": [
+    {
+      "id": "nova-craft",
+      "revision": 1,
+      "category": "Servidor",
+      "featured": true,
+      "event": {
+        "name": "NOVA CRAFT",
+        "edition": "Servidor de Minecraft",
+        "tagline": "Pulsa JUGAR y entra directo al servidor.",
+        "description": "Launcher oficial de NOVA CRAFT. Descarga e instala automáticamente todo lo necesario para jugar en el servidor.",
+        "startsAt": null,
+        "endsAt": null,
+        "banner": null,
+        "accent": "#9d34ef",
+        "accent2": "#e05cff",
+        "organizer": "NOVA CRAFT"
+      },
+      "server": {
+        "name": "NOVA CRAFT",
+        "host": "novaplaylol.holy.gg",
+        "port": 25565,
+        "autoJoin": true
+      },
+      "game": {
+        "minecraft": "1.21.11",
+        "loader": "vanilla",
+        "loaderVersion": "latest",
+        "recommendedRam": 4096,
+        "minRam": 2048,
+        "strictMods": false,
+        "jvmArgs": ""
+      },
+      "auth": {
+        "microsoft": true,
+        "offline": true
+      },
+      "rules": {
+        "required": false,
+        "items": []
+      },
+      "mods": [],
+      "files": [],
+      "schedule": [],
+      "prizes": [],
+      "news": [
+        {
+          "tag": "Bienvenida",
+          "title": "¡Bienvenido al launcher de NOVA CRAFT!",
+          "date": "2026-12-15",
+          "body": "Pulsa JUGAR: el launcher descarga Minecraft 1.21.11 y te conecta directamente al servidor."
+        }
+      ],
+      "links": {},
+      "maintenance": {
+        "active": false,
+        "message": ""
+      },
+      "visibility": "public"
+    }
+  ]
+}
