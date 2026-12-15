@@ -1,6 +1,6 @@
 {
   "brand": "Nex Launcher",
-  "apiUrl": "",
+  "apiUrl": "https://nex-launcher-minecraft-events.lopezlavadon.workers.dev",
   "manifestUrl": "",
   "privateEventUrl": "",
   "supportUrl": ""
