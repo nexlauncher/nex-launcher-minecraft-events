@@ -131,8 +131,9 @@ export class NexHub extends DurableObject {
   ip(req) { return req.headers.get('CF-Connecting-IP') || 'local'; }
 
   async adminHash() {
-    const key = this.env.ADMIN_KEY;
-    if (!key || key.length < 16) throw new HttpError(503, 'Falta configurar ADMIN_KEY (mínimo 16 caracteres) en Cloudflare → Settings → Variables and Secrets.');
+    const key = typeof this.env.ADMIN_KEY === 'string' ? this.env.ADMIN_KEY.trim() : '';
+    if (!key) throw new HttpError(503, 'El panel no encuentra ADMIN_KEY. Créala en Cloudflare → tu Worker → Settings → Variables and Secrets (no en «Build»), con el nombre exacto ADMIN_KEY, y pulsa Deploy.');
+    if (key.length < 16) throw new HttpError(503, 'ADMIN_KEY existe pero es demasiado corta: necesita al menos 16 caracteres. Cámbiala en Cloudflare → Settings → Variables and Secrets.');
     // Se guarda solo el hash; se recalcula si cambias la clave en Cloudflare.
     const fp = crypto.createHash('sha256').update(key).digest('base64url');
     if (this.config.adminKeyFp !== fp) {

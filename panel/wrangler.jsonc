@@ -3,6 +3,7 @@
   "name": "nex-launcher-minecraft-events",
   "workers_dev": true,
   "preview_urls": false,
+  "keep_vars": true,
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
