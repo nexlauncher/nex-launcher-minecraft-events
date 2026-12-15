@@ -21,7 +21,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: ¿Hay versión nueva?
         id: version
@@ -39,7 +39,7 @@ jobs:
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: steps.version.outputs.publish == 'true'
         with:
           node-version: 22
@@ -48,6 +48,20 @@ jobs:
       - name: Instalar dependencias
         if: steps.version.outputs.publish == 'true'
         run: npm ci
+
+      - name: Crear la etiqueta de la versión
+        if: steps.version.outputs.publish == 'true'
+        shell: bash
+        run: |
+          TAG="v${{ steps.version.outputs.version }}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            echo "La etiqueta $TAG ya existe."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Nex Launcher ${{ steps.version.outputs.version }}"
+            git push origin "$TAG"
+          fi
 
       - name: Compilar y publicar instalador
         if: steps.version.outputs.publish == 'true'
