@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nex Launcher</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="booting">
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-banner" id="bg-banner"></div>
+  <div class="bg-glow"></div>
+  <div class="bg-noise"></div>
+
+  <!-- ═════════ Splash ═════════ -->
+  <div id="splash" aria-hidden="true">
+    <div class="splash-orbit"><i></i><i></i></div>
+    <img class="splash-logo" src="assets/logo.png" alt="">
+    <div class="splash-word">NEX<span>LAUNCHER</span></div>
+    <div class="splash-bar"><i></i></div>
+    <div class="splash-status" id="splash-status">Sincronizando eventos…</div>
+  </div>
+
+  <!-- ═════════ Top bar ═════════ -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo.png" alt="">
+      <div class="brand-text"><b>NEX</b><span>LAUNCHER</span></div>
+    </div>
+
+    <nav class="tabs" id="tabs" aria-label="Navegación principal">
+      <i class="tabs-indicator" id="tabs-indicator"></i>
+      <button class="tab active" data-page="home"><svg><use href="#i-home"/></svg>Inicio</button>
+      <button class="tab" data-page="event"><svg><use href="#i-trophy"/></svg>Evento</button>
+      <button class="tab" data-page="skins"><svg><use href="#i-shirt"/></svg>Skins</button>
+      <button class="tab" data-page="news"><svg><use href="#i-news"/></svg>Noticias</button>
+      <button class="tab" data-page="console"><svg><use href="#i-terminal"/></svg>Consola<b class="tab-badge" id="console-badge" hidden></b></button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="top-btn update-btn" id="update-btn" hidden title="Hay una versión nueva del launcher"><svg><use href="#i-refresh"/></svg><span id="update-btn-text">Actualizar</span></button>
+      <button class="top-btn code-btn" id="join-open" title="Unirse a un evento privado"><svg><use href="#i-ticket"/></svg><span>Código</span></button>
+      <button class="top-btn icon" data-page-btn="settings" title="Ajustes"><svg><use href="#i-settings"/></svg></button>
+      <button class="profile" id="account-chip">
+        <span class="avatar" id="account-avatar"></span>
+        <span class="profile-text"><b id="account-name">Sin cuenta</b><span id="account-type">Añadir cuenta</span></span>
+        <svg class="chev"><use href="#i-chevron"/></svg>
+      </button>
+      <div class="window-controls">
+        <button data-win="minimize" aria-label="Minimizar"><svg><use href="#i-minus"/></svg></button>
+        <button data-win="maximize" aria-label="Maximizar"><svg><use href="#i-square"/></svg></button>
+        <button data-win="close" class="close" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="announce" id="announce" hidden><span class="announce-dot"></span><span id="announce-text"></span></div>
+
+  <main class="stage" id="stage">
+    <!-- ─────── INICIO ─────── -->
+    <section class="page active" id="page-home">
+      <div class="hero" id="hero">
+        <div class="hero-art" id="hero-art">
+          <div class="orbit"><i class="ring r1"></i><i class="ring r2"></i><i class="planet"><b></b></i><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i></div>
+        </div>
+
+        <div class="hero-content">
+          <div class="hero-chips">
+            <span class="status-chip" id="hero-status"><i></i><span>Próximamente</span></span>
+            <span class="cat-chip" id="hero-category">Torneo</span>
+            <span class="cat-chip lock" id="hero-private" hidden><svg><use href="#i-lock"/></svg>Privado</span>
+          </div>
+          <div class="hero-edition" id="hero-edition"></div>
+          <h1 class="hero-title" id="hero-title">Nex Championship</h1>
+          <p class="hero-tagline" id="hero-tagline"></p>
+
+          <div class="cd-wrap" id="cd-wrap">
+            <span class="cd-label" id="cd-label">Empieza en</span>
+            <div class="countdown" id="countdown">
+              <div class="cd-cell"><b data-cd="d">00</b><span>días</span></div>
+              <div class="cd-cell"><b data-cd="h">00</b><span>horas</span></div>
+              <div class="cd-cell"><b data-cd="m">00</b><span>min</span></div>
+              <div class="cd-cell"><b data-cd="s">00</b><span>seg</span></div>
+            </div>
+            <span class="cd-date" id="hero-date"></span>
+          </div>
+
+          <div class="launch">
+            <button class="play" id="play">
+              <span class="play-fill" id="play-fill"></span>
+              <span class="play-shine"></span>
+              <svg class="play-icon"><use href="#i-play"/></svg>
+              <span class="play-text" id="play-text">JUGAR</span>
+            </button>
+            <div class="launch-side">
+              <div class="launch-info" id="launch-info">
+                <div class="launch-tags">
+                  <span class="tag" id="tag-version">1.21.1</span>
+                  <span class="tag" id="tag-loader">Fabric</span>
+                  <span class="tag" id="tag-ram">4 GB</span>
+                </div>
+                <span class="launch-hint" id="dock-hint">Todo listo para jugar</span>
+              </div>
+              <div class="progress" id="progress" hidden>
+                <div class="steps" id="steps"></div>
+                <div class="progress-line"><b id="progress-label">Preparando…</b><span id="progress-detail"></span><em id="progress-pct">0%</em></div>
+                <div class="bar"><i id="progress-bar"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-links" id="hero-links"></div>
+        </div>
+
+        <aside class="hero-side">
+          <div class="glass server-card">
+            <div class="sc-head">
+              <div class="server-icon" id="server-icon"><img src="assets/logo.png" alt=""></div>
+              <div class="server-meta"><b id="server-name">—</b><span id="server-host">—</span></div>
+              <button class="icon-btn" id="server-refresh" title="Actualizar"><svg><use href="#i-refresh"/></svg></button>
+            </div>
+            <div class="sc-state">
+              <span class="server-state" id="server-state"><i></i><span>Comprobando</span></span>
+              <span class="sc-ping" id="server-ping"></span>
+            </div>
+            <div class="sc-players">
+              <div><b id="server-players">—</b><span>jugadores conectados</span></div>
+              <span id="server-version"></span>
+            </div>
+            <div class="meter"><i id="server-meter"></i></div>
+            <div class="server-motd" id="server-motd"></div>
+            <div class="server-sample" id="server-sample"></div>
+          </div>
+          <div class="glass next-card" id="next-card">
+            <span class="eyebrow">A continuación</span>
+            <div class="next-row"><div class="next-time" id="next-time">—</div><div class="next-rel" id="next-rel"></div></div>
+            <div class="next-title" id="next-title">—</div>
+            <div class="next-detail" id="next-detail"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="home-bottom">
+        <div class="events-block">
+          <div class="block-head">
+            <h3>Eventos y servidores</h3>
+            <div class="filters" id="event-filters">
+              <button class="active" data-filter="all">Todos</button>
+              <button data-filter="live">En directo</button>
+              <button data-filter="upcoming">Próximos</button>
+              <button data-filter="private">Privados</button>
+            </div>
+            <div class="scroller-btns">
+              <button class="icon-btn" data-scroll="-1"><svg><use href="#i-left"/></svg></button>
+              <button class="icon-btn" data-scroll="1"><svg><use href="#i-right"/></svg></button>
+            </div>
+          </div>
+          <div class="event-row" id="event-row"></div>
+        </div>
+        <div class="news-block">
+          <div class="block-head"><h3>Novedades</h3><button class="link" data-goto="news">Ver todo</button></div>
+          <div class="news-list" id="news-mini"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────── EVENTO ─────── -->
+    <section class="page" id="page-event">
+      <div class="event-banner" id="event-banner">
+        <div>
+          <div class="hero-chips"><span class="cat-chip" id="ev-category">Torneo</span><span class="cat-chip lock" id="ev-private" hidden><svg><use href="#i-lock"/></svg>Privado · <span id="ev-code"></span></span></div>
+          <h2 id="event-h2">Evento</h2>
+          <p id="event-desc"></p>
+        </div>
+        <button class="btn btn-ghost" id="leave-event" hidden><svg><use href="#i-logout"/></svg>Abandonar evento</button>
+      </div>
+      <div class="event-grid">
+        <div class="glass card">
+          <div class="card-head"><span class="card-title"><svg><use href="#i-calendar"/></svg>Cronograma</span><span class="eyebrow" id="tz-label"></span></div>
+          <ol class="timeline" id="timeline"></ol>
+        </div>
+        <div class="event-col">
+          <div class="glass card" id="prizes-card">
+            <div class="card-head"><span class="card-title"><svg><use href="#i-trophy"/></svg>Premios</span></div>
+            <div class="prizes" id="prizes"></div>
+          </div>
+          <div class="glass card" id="rules-card">
+            <div class="card-head"><span class="card-title"><svg><use href="#i-shield"/></svg>Reglamento</span><span class="rules-state" id="rules-state"></span></div>
+            <ol class="rules" id="rules"></ol>
+            <button class="btn btn-ghost" id="rules-accept-inline"><svg><use href="#i-check"/></svg>He leído y acepto el reglamento</button>
+          </div>
+          <div class="glass card">
+            <div class="card-head"><span class="card-title"><svg><use href="#i-cube"/></svg>Instancia</span></div>
+            <dl class="spec" id="instance-spec"></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────── SKINS ─────── -->
+    <section class="page" id="page-skins">
+      <div class="skins">
+        <div class="skin-stage" id="skin-stage">
+          <div class="ss-head">
+            <div>
+              <span class="eyebrow">Vista previa</span>
+              <h2 id="skin-title">Tu skin</h2>
+              <span class="ss-source" id="skin-source">Cargando…</span>
+            </div>
+            <div class="ss-head-right">
+              <span class="dirty-chip" id="skin-dirty" hidden><i></i>Cambios sin aplicar</span>
+                <div class="ss-actions">
+                  <button class="btn btn-ghost" id="skin-save" title="Guardar en la biblioteca"><svg><use href="#i-bookmark"/></svg>Guardar</button>
+                  <button class="btn btn-ghost" id="skin-reset" title="Volver a la skin por defecto"><svg><use href="#i-refresh"/></svg>Restablecer</button>
+                  <button class="btn btn-primary" id="skin-apply"><svg><use href="#i-check"/></svg>Aplicar skin</button>
+                </div>
+            </div>
+          </div>
+          <div class="ss-viewport" id="skin-viewport">
+            <div class="ss-pedestal"><i></i><i></i></div>
+            <canvas id="skin-canvas"></canvas>
+            <img class="ss-fallback" id="skin-fallback" alt="" hidden>
+            <div class="ss-drop-hint"><svg><use href="#i-upload"/></svg>Suelta la skin para previsualizarla</div>
+            <div class="ss-hint"><svg><use href="#i-rotate"/></svg>Arrastra para girar · rueda para acercar</div>
+          </div>
+          <div class="ss-notice" id="skin-notice" hidden></div>
+          <div class="ss-controls">
+            <div class="segmented" id="skin-anim">
+              <button data-value="idle" class="active">Quieto</button>
+              <button data-value="walk">Caminar</button>
+              <button data-value="run">Correr</button>
+              <button data-value="fly">Volar</button>
+            </div>
+            <div class="segmented" id="skin-variant">
+              <button data-value="classic" class="active" title="Brazos de 4 píxeles">Clásico</button>
+              <button data-value="slim" title="Brazos de 3 píxeles">Delgado</button>
+            </div>
+            <button class="icon-btn" id="skin-rotate" title="Rotación automática"><svg><use href="#i-rotate"/></svg></button>
+          </div>
+        </div>
+
+        <div class="skin-side">
+          <button class="glass dropzone" id="skin-drop">
+            <span class="dz-icon"><svg><use href="#i-upload"/></svg></span>
+            <b>Sube tu skin</b>
+            <span>Arrastra un archivo PNG aquí o haz clic para elegirlo</span>
+            <em>64 × 64 px · también 64 × 32 (formato antiguo)</em>
+          </button>
+
+          <div class="glass card">
+            <div class="card-head"><span class="card-title"><svg><use href="#i-search"/></svg>Copiar la skin de un jugador</span></div>
+            <form class="lookup" id="skin-lookup">
+              <input class="input" id="skin-lookup-name" maxlength="16" placeholder="Nombre de Minecraft, p. ej. Notch" autocomplete="off" spellcheck="false">
+              <button class="btn btn-primary" type="submit" id="skin-lookup-btn">Buscar</button>
+            </form>
+            <div class="lookup-result" id="skin-lookup-result" hidden></div>
+          </div>
+
+          <div class="glass card" id="capes-card" hidden>
+            <div class="card-head"><span class="card-title"><svg><use href="#i-flag"/></svg>Capa</span><span class="eyebrow" id="capes-count"></span></div>
+            <div class="capes" id="capes"></div>
+          </div>
+
+          <div class="glass card">
+            <div class="card-head"><span class="card-title"><svg><use href="#i-bookmark"/></svg>Mi biblioteca</span><span class="eyebrow" id="library-count"></span></div>
+            <div class="library" id="skin-library"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────── NOTICIAS ─────── -->
+    <section class="page" id="page-news">
+      <div class="page-head"><div><span class="eyebrow" id="news-eyebrow">Noticias</span><h2>Novedades</h2></div></div>
+      <div class="news-grid" id="news-grid"></div>
+    </section>
+
+    <!-- ─────── CONSOLA ─────── -->
+    <section class="page" id="page-console">
+      <div class="page-head">
+        <div><span class="eyebrow">Diagnóstico</span><h2>Consola</h2></div>
+        <div class="console-tools">
+          <div class="segmented" id="log-filter">
+            <button class="active" data-filter="all">Todo</button>
+            <button data-filter="nex">Nex</button>
+            <button data-filter="warn">Avisos</button>
+            <button data-filter="error">Errores</button>
+          </div>
+          <label class="search"><svg><use href="#i-search"/></svg><input id="log-search" placeholder="Buscar en el registro"></label>
+          <button class="icon-btn" id="log-copy" title="Copiar"><svg><use href="#i-copy"/></svg></button>
+          <button class="icon-btn" id="log-clear" title="Limpiar"><svg><use href="#i-trash"/></svg></button>
+          <button class="icon-btn" id="log-folder" title="Abrir carpeta"><svg><use href="#i-folder"/></svg></button>
+        </div>
+      </div>
+      <div class="console" id="console"><div class="console-empty">El registro del juego aparecerá aquí al pulsar <b>Jugar</b>.</div></div>
+    </section>
+
+    <!-- ─────── AJUSTES ─────── -->
+    <section class="page" id="page-settings">
+      <div class="page-head"><div><span class="eyebrow">Preferencias</span><h2>Ajustes</h2></div></div>
+      <div class="settings">
+        <div class="set-nav">
+          <a data-anchor="set-perf" class="active"><svg><use href="#i-cpu"/></svg>Rendimiento</a>
+          <a data-anchor="set-screen"><svg><use href="#i-monitor"/></svg>Pantalla</a>
+          <a data-anchor="set-behaviour"><svg><use href="#i-play"/></svg>Comportamiento</a>
+          <a data-anchor="set-java"><svg><use href="#i-java"/></svg>Java</a>
+          <a data-anchor="set-maint"><svg><use href="#i-wrench"/></svg>Mantenimiento</a>
+          <div class="about">
+            <img src="assets/logo.png" alt="">
+            <div><b>Nex Launcher</b><span id="about-line">—</span></div>
+          </div>
+        </div>
+        <div class="set-body" id="set-body">
+          <div class="set-group" id="set-perf">
+            <h3>Rendimiento</h3>
+            <div class="set-row column">
+              <div class="set-label"><b>Memoria asignada</b><span>Cantidad de RAM que puede usar Minecraft. <em id="ram-hint"></em></span></div>
+              <div class="ram">
+                <div class="ram-value"><b id="ram-value">4.0</b><span>GB</span></div>
+                <div class="ram-track">
+                  <input type="range" id="ram-slider" min="1024" max="16384" step="256">
+                  <div class="ram-marks" id="ram-marks"></div>
+                </div>
+              </div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>Argumentos JVM adicionales</b><span>Solo para usuarios avanzados.</span></div>
+              <input class="input mono" id="jvm-args" placeholder="-XX:+AlwaysPreTouch">
+            </div>
+          </div>
+
+          <div class="set-group" id="set-screen">
+            <h3>Pantalla</h3>
+            <div class="set-row">
+              <div class="set-label"><b>Resolución de la ventana</b><span>Tamaño inicial del juego.</span></div>
+              <select class="input" id="resolution">
+                <option value="1280x720">1280 × 720</option>
+                <option value="1600x900">1600 × 900</option>
+                <option value="1920x1080">1920 × 1080</option>
+                <option value="2560x1440">2560 × 1440</option>
+              </select>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>Pantalla completa</b><span>Iniciar el juego a pantalla completa.</span></div>
+              <label class="toggle"><input type="checkbox" id="fullscreen"><i></i></label>
+            </div>
+          </div>
+
+          <div class="set-group" id="set-behaviour">
+            <h3>Comportamiento</h3>
+            <div class="set-row">
+              <div class="set-label"><b>Conexión automática</b><span>Entrar directamente al servidor del evento al iniciar.</span></div>
+              <label class="toggle"><input type="checkbox" id="auto-join"><i></i></label>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>Al iniciar el juego</b><span>Qué hace el launcher cuando Minecraft arranca.</span></div>
+              <div class="segmented" id="after-launch">
+                <button data-value="hide">Ocultar</button>
+                <button data-value="keep">Mantener</button>
+                <button data-value="close">Cerrar</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>Abrir la consola si el juego falla</b><span>Muestra el registro automáticamente tras un cierre inesperado.</span></div>
+              <label class="toggle"><input type="checkbox" id="console-crash"><i></i></label>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>Reducir animaciones</b><span>Desactiva el fondo animado y los efectos.</span></div>
+              <label class="toggle"><input type="checkbox" id="reduce-motion"><i></i></label>
+            </div>
+          </div>
+
+          <div class="set-group" id="set-java">
+            <h3>Java</h3>
+            <div class="set-row">
+              <div class="set-label"><b>Entorno de Java</b><span>Automático descarga el runtime oficial adecuado para cada evento.</span></div>
+              <div class="segmented" id="java-mode">
+                <button data-value="auto">Automático</button>
+                <button data-value="custom">Personalizado</button>
+              </div>
+            </div>
+            <div class="set-row" id="java-custom-row" hidden>
+              <div class="set-label"><b>Ruta del ejecutable</b><span id="java-path-label">Ninguno seleccionado</span></div>
+              <button class="btn btn-ghost" id="java-browse"><svg><use href="#i-folder"/></svg>Examinar</button>
+            </div>
+          </div>
+
+          <div class="set-group" id="set-maint">
+            <h3>Mantenimiento</h3>
+            <div class="set-row">
+              <div class="set-label"><b>Carpeta del evento</b><span>Mods, capturas, configuración y registros del evento seleccionado.</span></div>
+              <button class="btn btn-ghost" id="open-game-dir"><svg><use href="#i-folder"/></svg>Abrir</button>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>Reparar instalación</b><span>Vuelve a verificar y descargar los archivos del juego.</span></div>
+              <button class="btn btn-ghost" id="repair"><svg><use href="#i-wrench"/></svg>Reparar</button>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>Actualizaciones</b><span id="update-status">Comprobando…</span></div>
+              <button class="btn btn-ghost" id="update-check"><svg><use href="#i-refresh"/></svg>Buscar ahora</button>
+            </div>
+            <div class="set-row">
+              <div class="set-label"><b>Datos del launcher</b><span id="data-dir">—</span></div>
+              <button class="btn btn-ghost" id="open-data-dir"><svg><use href="#i-folder"/></svg>Abrir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═════════ Modals ═════════ -->
+  <div class="modal-root" id="modal-accounts" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <div><span class="eyebrow">Cuentas</span><h3>Elige con quién jugar</h3></div>
+        <button class="icon-btn" data-close><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div class="account-list" id="account-list"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ms" id="add-ms">
+          <svg viewBox="0 0 21 21" class="ms-logo"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+          Iniciar sesión con Microsoft
+        </button>
+        <form class="offline-form" id="offline-form">
+          <input class="input" id="offline-name" maxlength="16" placeholder="Nombre de jugador (modo offline)" autocomplete="off">
+          <button class="btn btn-ghost" type="submit"><svg><use href="#i-plus"/></svg>Añadir</button>
+        </form>
+        <p class="fine" id="offline-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-root" id="modal-join" hidden>
+    <div class="modal narrow join-modal">
+      <div class="join-art"><img src="assets/logo.png" alt=""><div class="join-rings"><i></i><i></i></div></div>
+      <span class="eyebrow">Evento privado</span>
+      <h3>Unirse con un código</h3>
+      <p class="join-sub">Introduce el código personal que te ha dado la organización. Al canjearlo queda ligado a tu cuenta: nadie más podrá usarlo.</p>
+      <form id="join-form">
+        <input class="code-input" id="join-code" maxlength="14" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+        <div class="join-error" id="join-error"></div>
+        <div class="modal-foot">
+          <button class="btn btn-ghost" type="button" data-close>Cancelar</button>
+          <button class="btn btn-primary" type="submit" id="join-submit"><svg><use href="#i-ticket"/></svg>Unirse</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-root" id="modal-rules" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <div><span class="eyebrow">Antes de jugar</span><h3 id="rules-modal-title">Reglamento del evento</h3></div>
+        <button class="icon-btn" data-close><svg><use href="#i-x"/></svg></button>
+      </div>
+      <ol class="rules" id="rules-modal-list"></ol>
+      <label class="check"><input type="checkbox" id="rules-check"><i></i>He leído y acepto el reglamento del evento</label>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close>Cancelar</button>
+        <button class="btn btn-primary" id="rules-accept" disabled>Aceptar y jugar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-root" id="modal-error" hidden>
+    <div class="modal narrow">
+      <div class="modal-head">
+        <div class="err-title"><span class="err-icon"><svg><use href="#i-alert"/></svg></span><h3 id="error-title">Algo salió mal</h3></div>
+        <button class="icon-btn" data-close><svg><use href="#i-x"/></svg></button>
+      </div>
+      <pre class="err-body" id="error-body"></pre>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="error-console">Ver consola</button>
+        <button class="btn btn-primary" data-close>Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <!-- ═════════ Icon sprite ═════════ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2Z"/><path d="M17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2.5L7 15M13 15h4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.8-4M4 4v4h4M4 13a8 8 0 0 0 14.8 4M20 20v-4h-4"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7Z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-java" viewBox="0 0 24 24"><path d="M5 10h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5Z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M9 3c-1 1.3 1 2 0 3.5M13 3c-1 1.3 1 2 0 3.5"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M14 6v2M14 11v2M14 16v2"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h11"/></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3 3.5 5.5 2 10l3.5 1.5V21h13v-9.5L22 10l-1.5-4.5L16 3a4 4 0 0 1-8 0Z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 8.5 12 4l5 4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4.5L17 13H6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  </svg>
+
+  <script src="vendor/skinview3d.bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "id": "liga-privada-staff",
+  "revision": 1,
+  "category": "Scrim",
+  "event": {
+    "name": "Scrim privado",
+    "edition": "Solo con invitación",
+    "tagline": "Entrenamiento a puerta cerrada para los equipos clasificados.",
+    "description": "Sesión de entrenamiento privada para los equipos clasificados al Nex Championship. Mismo mapa y reglas que la final.",
+    "startsAt": "2026-12-17T19:00:00Z",
+    "endsAt": "2026-12-17T21:00:00Z",
+    "accent": "#8b5cf6",
+    "accent2": "#22d3ee"
+  },
+  "server": {
+    "name": "Scrim",
+    "host": "scrim.example.com",
+    "port": 25565,
+    "autoJoin": true
+  },
+  "game": {
+    "minecraft": "1.21.1",
+    "loader": "fabric",
+    "loaderVersion": "latest",
+    "recommendedRam": 4096,
+    "minRam": 2048,
+    "strictMods": false
+  },
+  "auth": {
+    "microsoft": true,
+    "offline": false
+  },
+  "rules": {
+    "required": true,
+    "items": [
+      "Prohibido el grief y el robo.",
+      "Nada de granjas que dañen el rendimiento del servidor.",
+      "Respeta las construcciones ajenas y las zonas protegidas."
+    ]
+  },
+  "mods": [],
+  "files": [],
+  "schedule": [
+    {
+      "time": "2026-12-17T19:00:00Z",
+      "title": "Apertura del scrim",
+      "detail": "Check-in de equipos."
+    },
+    {
+      "time": "2026-12-17T19:15:00Z",
+      "title": "Partidas de práctica",
+      "detail": "Tres rondas de Sky Battle."
+    }
+  ],
+  "prizes": [],
+  "news": [
+    {
+      "tag": "Staff",
+      "title": "Scrim confirmado para el jueves",
+      "date": "2026-12-15",
+      "body": "Usad el canal privado de Discord para coordinaros."
+    }
+  ],
+  "links": {
+    "discord": "https://discord.com",
+    "web": "https://example.com"
+  },
+  "maintenance": {
+    "active": false,
+    "message": ""
+  }
+}

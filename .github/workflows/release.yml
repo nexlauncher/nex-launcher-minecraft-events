@@ -1,0 +1,29 @@
+# Publica una versión nueva del launcher:
+#   1. Sube "version" en package.json (por ejemplo 1.0.1)
+#   2. Crea y sube la etiqueta:  git tag v1.0.1 && git push origin v1.0.1
+# GitHub compila el instalador en Windows, lo publica en Releases y
+# los launchers instalados se actualizan solos.
+name: Publicar launcher
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compilar y publicar instalador
+        run: npx electron-builder --win nsis --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
