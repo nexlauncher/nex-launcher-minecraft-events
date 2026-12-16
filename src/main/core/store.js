@@ -15,7 +15,8 @@ const DEFAULTS = {
     autoJoin: true,
     afterLaunch: 'hide', // hide | close | keep
     showConsoleOnCrash: true,
-    reduceMotion: false
+    reduceMotion: false,
+    theme: 'dark' // dark | light | auto
   },
   accounts: [],
   activeAccountId: null,

@@ -301,7 +301,8 @@
       <div class="page-head"><div><span class="eyebrow">Preferencias</span><h2>Ajustes</h2></div></div>
       <div class="settings">
         <div class="set-nav">
-          <a data-anchor="set-perf" class="active"><svg><use href="#i-cpu"/></svg>Rendimiento</a>
+          <a data-anchor="set-look" class="active"><svg><use href="#i-sun"/></svg>Apariencia</a>
+          <a data-anchor="set-perf"><svg><use href="#i-cpu"/></svg>Rendimiento</a>
           <a data-anchor="set-screen"><svg><use href="#i-monitor"/></svg>Pantalla</a>
           <a data-anchor="set-behaviour"><svg><use href="#i-play"/></svg>Comportamiento</a>
           <a data-anchor="set-java"><svg><use href="#i-java"/></svg>Java</a>
@@ -312,6 +313,18 @@
           </div>
         </div>
         <div class="set-body" id="set-body">
+          <div class="set-group" id="set-look">
+            <h3>Apariencia</h3>
+            <div class="set-row">
+              <div class="set-label"><b>Tema</b><span>Automático usa el modo claro u oscuro de Windows.</span></div>
+              <div class="segmented" id="theme-mode">
+                <button data-value="dark"><svg><use href="#i-moon"/></svg>Oscuro</button>
+                <button data-value="light"><svg><use href="#i-sun"/></svg>Claro</button>
+                <button data-value="auto"><svg><use href="#i-monitor"/></svg>Automático</button>
+              </div>
+            </div>
+          </div>
+
           <div class="set-group" id="set-perf">
             <h3>Rendimiento</h3>
             <div class="set-row column">
@@ -523,6 +536,8 @@
     <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></symbol>
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21Z"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4.5L17 13H6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
   </svg>
 

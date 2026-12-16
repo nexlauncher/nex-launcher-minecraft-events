@@ -17,6 +17,9 @@ const { loadLauncherConfig } = require('./core/manifest');
 app.setName('Nex Launcher');
 if (process.platform === 'win32') app.setAppUserModelId('com.nex.launcher');
 nativeTheme.themeSource = 'dark';
+const THEME_SOURCE = { dark: 'dark', light: 'light', auto: 'system' };
+/** Ajusta el tema nativo (barras de desplazamiento, menús, diálogos y 'auto' del sistema). */
+function applyNativeTheme(theme) { nativeTheme.themeSource = THEME_SOURCE[theme] || 'dark'; }
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -42,7 +45,7 @@ function createWindow() {
     minHeight: 740,
     frame: false,
     show: false,
-    backgroundColor: '#07080d',
+    backgroundColor: (store.get('settings').theme === 'light' || (store.get('settings').theme === 'auto' && !nativeTheme.shouldUseDarkColors)) ? '#f5f1fc' : '#08060f',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
     trafficLightPosition: { x: 18, y: 22 },
     icon: path.join(__dirname, '..', '..', 'build', 'icon.png'),
@@ -203,7 +206,13 @@ function registerIpc() {
 
   // Ajustes
   handle('settings:get', () => store.get('settings'));
-  handle('settings:set', patch => store.set('settings', { ...store.get('settings'), ...patch }));
+  handle('settings:set', patch => {
+    if (patch && 'theme' in patch) {
+      if (!THEME_SOURCE[patch.theme]) throw new Error('Tema no válido.');
+      applyNativeTheme(patch.theme);
+    }
+    return store.set('settings', { ...store.get('settings'), ...patch });
+  });
   handle('settings:pickJava', async () => {
     const r = await dialog.showOpenDialog(win, {
       title: 'Selecciona el ejecutable de Java',
@@ -293,6 +302,7 @@ function registerIpc() {
 app.whenReady().then(() => {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   store = new Store(DATA_DIR);
+  applyNativeTheme(store.get('settings').theme);
   accounts = new Accounts(store);
   game = new GameManager({ dataDir: DATA_DIR, accounts });
   source = new EventSource(DATA_DIR, store, { identify });

@@ -693,6 +693,14 @@ $('#log-copy').addEventListener('click', async () => {
 $('#log-clear').addEventListener('click', () => { state.logs = []; renderLogs(); });
 $('#log-folder').addEventListener('click', () => api.shell.openGameDir());
 
+/* ───────────────────────── Apariencia (oscuro / claro / automático) ───────────────────────── */
+const systemLight = window.matchMedia('(prefers-color-scheme: light)');
+function applyAppearance(theme = state.settings?.theme || 'dark') {
+  const light = theme === 'light' || (theme === 'auto' && systemLight.matches);
+  document.body.classList.toggle('light', light);
+}
+systemLight.addEventListener('change', () => applyAppearance());
+
 /* ───────────────────────── Settings ───────────────────────── */
 let saveTimer, pendingPatch = {};
 function saveSettings(patch) {
@@ -750,6 +758,12 @@ function setupSettings() {
     btns.forEach(b => b.addEventListener('click', () => { paint(b.dataset.value); set(b.dataset.value); }));
   };
   bindSeg('#after-launch', () => s.afterLaunch, v => saveSettings({ afterLaunch: v }));
+  bindSeg('#theme-mode', () => s.theme || 'dark', v => {
+    state.settings.theme = v;
+    applyAppearance(v);
+    // Se guarda al momento (sin esperar) para que el tema nativo cambie a la vez.
+    api.settings.set({ theme: v }).catch(() => {});
+  });
 
   const javaRow = $('#java-custom-row');
   const paintJava = () => { $('#java-path-label').textContent = s.javaPath || 'Ninguno seleccionado'; };
@@ -782,7 +796,7 @@ function setupSettings() {
     page.scrollTo({ top: target.offsetTop - 90, behavior: 'smooth' });
   }));
   page.addEventListener('scroll', () => {
-    let current = 'set-perf';
+    let current = 'set-look';
     $$('.set-group').forEach(g => { if (g.offsetTop - 140 <= page.scrollTop) current = g.id; });
     $$('.set-nav a').forEach(a => a.classList.toggle('active', a.dataset.anchor === current));
   });
@@ -1262,6 +1276,7 @@ async function boot() {
     state.info = await api.app.info();
     if (state.info.platform === 'darwin') document.body.classList.add('mac');
     state.settings = await api.settings.get();
+    applyAppearance();
 
     splash('Sincronizando eventos…');
     const res = await api.manifest.load();
