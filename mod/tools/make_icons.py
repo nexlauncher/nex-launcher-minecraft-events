@@ -100,6 +100,12 @@ headphones(d, (255, 255, 255, 255))
 slash(d, (255, 255, 255, 255))
 save(img, 'deafened')
 
+# Encima del nick: hexágonos lisos, sin símbolo.
+img, d = base(fill=(30, 136, 255, 255), rim=(150, 205, 255, 255), inner_glow=(64, 160, 255, 255))
+save(img, 'nametag_speaking')
+img, d = base(fill=(92, 99, 112, 255), rim=(170, 176, 186, 255))
+save(img, 'nametag_muted')
+
 # Micrófono abierto en silencio (HUD tenue y lista del menú).
 img, d = base(fill=(46, 58, 82, 255), rim=(120, 140, 175, 255))
 mic(d, (220, 230, 245, 255))

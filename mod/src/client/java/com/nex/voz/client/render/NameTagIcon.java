@@ -13,13 +13,14 @@ import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
 
 /**
- * Dibuja el hexágono a la derecha del nombre de un jugador, con la misma
- * orientación y escala que usa Minecraft para las etiquetas de nombre.
+ * Dibuja un hexágono liso encima del nombre de un jugador, en su esquina derecha,
+ * con la misma orientación y escala que usa Minecraft para las etiquetas de nombre.
  */
 public final class NameTagIcon {
     /** Tamaño del icono en unidades de texto (una línea de texto mide 9). */
-    private static final float SIZE = 9.0F;
-    private static final float GAP = 2.0F;
+    private static final float SIZE = 8.0F;
+    /** Separación entre el hexágono y el borde superior del fondo del nombre. */
+    private static final float GAP = 1.0F;
 
     private NameTagIcon() {}
 
@@ -27,12 +28,14 @@ public final class NameTagIcon {
         VoiceClient.Icon icon = state.getData(VoiceIcons.NAME_TAG_ICON);
         if (icon == null || state.displayName == null || state.nameLabelPos == null) return;
 
-        Identifier texture = VoiceIcons.texture(icon);
+        Identifier texture = VoiceIcons.nameTagTexture(icon);
         float textWidth = MinecraftClient.getInstance().textRenderer.getWidth(state.displayName);
-        float x0 = textWidth / 2.0F + GAP;
+        // Encima del nombre y a un lado: el hexágono queda centrado sobre la esquina derecha del texto.
+        float x0 = textWidth / 2.0F - SIZE / 2.0F;
+        // El fondo del nombre empieza en y = −1; el hexágono va justo encima.
         // Igual que PlayerEntityRenderer: el texto de «debajo del nombre» sube la etiqueta una línea,
         // y las orejas de deadmau5 la desplazan 10 unidades.
-        float y0 = (state.extraEars ? -10.0F : 0.0F) - 0.5F;
+        float y0 = (state.extraEars ? -10.0F : 0.0F) - 1.0F - GAP - SIZE;
         boolean lifted = state.playerName != null;
 
         matrices.push();

@@ -5,7 +5,7 @@ más fuerte cuanto más cerca están y desde la dirección en la que están (son
 
 ![Hablando](../docs/11-voz-hablando.png)
 
-- **Hexágono azul junto al nick** de quien está hablando (también en tu pantalla, abajo a la izquierda, cuando hablas tú).
+- **Hexágono azul encima del nick** (en la esquina, sin símbolo) de quien está hablando; cuando hablas tú aparece en tu pantalla, abajo a la izquierda.
 - **Mini menú** (tecla **V**) para silenciar a personas, ajustar el volumen de cada una, silenciar tu micro, ensordecerte,
   elegir micrófono y salida, y ajustar la sensibilidad con un medidor en directo.
 - **Activación por voz** o **pulsar para hablar**.
@@ -31,12 +31,14 @@ Se pueden cambiar en *Opciones → Controles → Chat de voz (Nex Voz)*.
 
 | Icono | Dónde | Significado |
 |---|---|---|
-| ![](src/main/resources/assets/nexvoz/textures/icon/speaking.png) | Junto al nick / tu pantalla | Está hablando (o estás hablando tú) |
-| ![](src/main/resources/assets/nexvoz/textures/icon/muted.png) | Junto al nick | Lo has silenciado tú |
+| ![](src/main/resources/assets/nexvoz/textures/icon/nametag_speaking.png) | Encima del nick | Está hablando |
+| ![](src/main/resources/assets/nexvoz/textures/icon/nametag_muted.png) | Encima del nick | Lo has silenciado tú |
+| ![](src/main/resources/assets/nexvoz/textures/icon/speaking.png) | Tu pantalla / menú | Estás hablando (en el menú: esa persona está hablando) |
+| ![](src/main/resources/assets/nexvoz/textures/icon/muted.png) | Menú | Lo has silenciado tú |
 | ![](src/main/resources/assets/nexvoz/textures/icon/mic_off.png) | Tu pantalla / menú | Micrófono silenciado |
 | ![](src/main/resources/assets/nexvoz/textures/icon/deafened.png) | Tu pantalla / menú | Ensordecido |
 
-Al pulsar **Silenciar** en el menú, esa persona deja de oírse y su hexágono pasa a gris tachado:
+Al pulsar **Silenciar** en el menú, esa persona deja de oírse y su hexágono pasa a gris:
 
 ![Silenciado](../docs/14-voz-silenciado.png)
 
@@ -113,8 +115,8 @@ cliente: Opus ─► fuente OpenAL 3D en la posición del jugador ─► altavoc
 
 - `src/main` (cliente y servidor): paquetes de red (`net/VozPayloads`) y el reenvío por proximidad (`server/VoiceServer`).
 - `src/client`: micrófono (`audio/MicThread`, captura de OpenAL), reproducción 3D (`audio/VoicePlayback`, con su propio
-  dispositivo y contexto OpenAL para no interferir con el sonido del juego), iconos junto al nick
-  (`mixin/PlayerEntityRendererMixin`, `render/NameTagIcon`), HUD (`render/VoiceHud`) y el menú (`gui/VoiceScreen`).
+  dispositivo y contexto OpenAL para no interferir con el sonido del juego), iconos
+  encima del nick (`mixin/PlayerEntityRendererMixin`, `render/NameTagIcon`), HUD (`render/VoiceHud`) y el menú (`gui/VoiceScreen`).
 - Los iconos se generan con `tools/make_icons.py`.
 
 ## Compilar y probar

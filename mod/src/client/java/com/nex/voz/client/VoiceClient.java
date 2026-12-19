@@ -33,7 +33,7 @@ public final class VoiceClient {
 
     public record RemotePlayer(UUID uuid, String name, boolean micMuted, boolean deafened) {}
 
-    /** Icono que se dibuja junto al nombre de un jugador. */
+    /** Icono que se dibuja encima del nombre de un jugador. */
     public enum Icon { SPEAKING, MUTED_BY_YOU }
 
     public enum Status { NO_SERVER, CONNECTED, WRONG_VERSION }
@@ -286,7 +286,7 @@ public final class VoiceClient {
         return t != null && System.currentTimeMillis() - t < SPEAKING_HOLD_MS;
     }
 
-    /** Icono junto al nombre de otro jugador, o {@code null} si no hay que mostrar nada. */
+    /** Icono encima del nombre de otro jugador, o {@code null} si no hay que mostrar nada. */
     @Nullable
     public static Icon iconFor(UUID uuid) {
         if (status != Status.CONNECTED || !config.showNameTagIcons) return null;
