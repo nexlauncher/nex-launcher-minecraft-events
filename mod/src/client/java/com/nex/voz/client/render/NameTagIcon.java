@@ -1,6 +1,5 @@
 package com.nex.voz.client.render;
 
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
@@ -12,8 +11,8 @@ import org.joml.Matrix4f;
 
 /**
  * Mientras un jugador habla, dibuja un hexágono celeste brillante (liso, con halo) encima de su
- * nombre, desplazado hacia la derecha. Usa la misma orientación y escala que Minecraft para las
- * etiquetas de nombre. Si no habla, no se dibuja nada.
+ * nombre, centrado. Usa la misma orientación y escala que Minecraft para las etiquetas de nombre.
+ * Si no habla, no se dibuja nada.
  */
 public final class NameTagIcon {
     /** Alto del hexágono en unidades de texto (una línea de texto mide 9). */
@@ -30,9 +29,8 @@ public final class NameTagIcon {
     public static void submit(PlayerEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
         if (!Boolean.TRUE.equals(state.getData(VoiceIcons.NAME_TAG_SPEAKING)) || state.displayName == null || state.nameLabelPos == null) return;
 
-        float textWidth = MinecraftClient.getInstance().textRenderer.getWidth(state.displayName);
-        // Encima del nombre, a medio camino entre el centro y la esquina derecha.
-        float centerX = textWidth / 4.0F;
+        // Centrado encima del nombre (el texto de la etiqueta está centrado en x = 0).
+        float centerX = 0.0F;
         // El fondo del nombre empieza en y = −1; el hexágono va justo encima.
         // Igual que PlayerEntityRenderer: el texto de «debajo del nombre» sube la etiqueta una línea,
         // y las orejas de deadmau5 la desplazan 10 unidades.
