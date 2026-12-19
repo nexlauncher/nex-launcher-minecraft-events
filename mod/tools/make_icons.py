@@ -6,7 +6,7 @@ Uso: python3 tools/make_icons.py   (necesita Pillow)
 import json
 import math
 import os
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 SIZE = 32          # tamaño final
 SS = 8             # supermuestreo para bordes suaves
@@ -77,8 +77,8 @@ def save(img, name):
     print('ok', path)
 
 
-# Hablando: hexágono azul con barras de sonido blancas.
-img, d = base(fill=(30, 136, 255, 255), rim=(150, 205, 255, 255), inner_glow=(64, 160, 255, 255))
+# Hablando (HUD y menú): hexágono celeste brillante con barras de sonido blancas.
+img, d = base(fill=(24, 182, 255, 255), rim=(190, 240, 255, 255), inner_glow=(80, 210, 255, 255))
 bars(d, (255, 255, 255, 255))
 save(img, 'speaking')
 
@@ -100,11 +100,24 @@ headphones(d, (255, 255, 255, 255))
 slash(d, (255, 255, 255, 255))
 save(img, 'deafened')
 
-# Encima del nick: hexágonos lisos, sin símbolo.
-img, d = base(fill=(30, 136, 255, 255), rim=(150, 205, 255, 255), inner_glow=(64, 160, 255, 255))
-save(img, 'nametag_speaking')
-img, d = base(fill=(92, 99, 112, 255), rim=(170, 176, 186, 255))
-save(img, 'nametag_muted')
+# Encima del nick: hexágono liso (sin símbolo) celeste brillante con halo.
+# El hexágono ocupa el centro de la textura (radio 10 de 32 px); el resto es el halo.
+def glowing_hexagon():
+    c = S / 2
+    glow = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).polygon(hexagon(c, c, u(12.5)), fill=(90, 220, 255, 230))
+    glow = glow.filter(ImageFilter.GaussianBlur(u(2.6)))
+    img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    img.alpha_composite(glow)
+    d = ImageDraw.Draw(img)
+    d.polygon(hexagon(c, c, u(10.6)), fill=(225, 252, 255, 255))                 # borde casi blanco
+    d.polygon(hexagon(c, c, u(9.2)), fill=(40, 200, 255, 255))                   # celeste intenso
+    d.polygon(hexagon(c, c - u(1.6), u(6.4)), fill=(120, 228, 255, 255))         # brillo superior
+    d.polygon(hexagon(c, c + u(1.0), u(7.6)), fill=(40, 200, 255, 255))
+    return img
+
+
+save(glowing_hexagon(), 'nametag_speaking')
 
 # Micrófono abierto en silencio (HUD tenue y lista del menú).
 img, d = base(fill=(46, 58, 82, 255), rim=(120, 140, 175, 255))

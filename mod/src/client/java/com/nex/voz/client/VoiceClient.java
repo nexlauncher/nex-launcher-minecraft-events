@@ -33,9 +33,6 @@ public final class VoiceClient {
 
     public record RemotePlayer(UUID uuid, String name, boolean micMuted, boolean deafened) {}
 
-    /** Icono que se dibuja encima del nombre de un jugador. */
-    public enum Icon { SPEAKING, MUTED_BY_YOU }
-
     public enum Status { NO_SERVER, CONNECTED, WRONG_VERSION }
 
     private static ClientConfig config = new ClientConfig();
@@ -286,12 +283,9 @@ public final class VoiceClient {
         return t != null && System.currentTimeMillis() - t < SPEAKING_HOLD_MS;
     }
 
-    /** Icono encima del nombre de otro jugador, o {@code null} si no hay que mostrar nada. */
-    @Nullable
-    public static Icon iconFor(UUID uuid) {
-        if (status != Status.CONNECTED || !config.showNameTagIcons) return null;
-        if (config.isMuted(uuid) && PLAYERS.containsKey(uuid)) return Icon.MUTED_BY_YOU;
-        return isSpeaking(uuid) ? Icon.SPEAKING : null;
+    /** ¿Hay que mostrar el hexágono encima del nombre de este jugador? Solo mientras habla (y no lo has silenciado). */
+    public static boolean showNameTagIcon(UUID uuid) {
+        return status == Status.CONNECTED && config.showNameTagIcons && isSpeaking(uuid);
     }
 
     @Nullable

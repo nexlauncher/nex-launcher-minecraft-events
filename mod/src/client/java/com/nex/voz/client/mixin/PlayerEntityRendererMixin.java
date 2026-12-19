@@ -17,15 +17,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerEntityRenderer.class)
 public abstract class PlayerEntityRendererMixin {
-    /** Al preparar el estado de render de un jugador, se apunta qué icono de voz lleva. */
+    /** Al preparar el estado de render de un jugador, se apunta si está hablando. */
     @Inject(
             method = "updateRenderState(Lnet/minecraft/entity/PlayerLikeEntity;Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;F)V",
             at = @At("TAIL"))
     private void nexvoz$captureVoiceIcon(PlayerLikeEntity entity, PlayerEntityRenderState state, float tickProgress, CallbackInfo ci) {
-        state.setData(VoiceIcons.NAME_TAG_ICON, entity instanceof PlayerEntity ? VoiceClient.iconFor(entity.getUuid()) : null);
+        state.setData(VoiceIcons.NAME_TAG_SPEAKING, entity instanceof PlayerEntity && VoiceClient.showNameTagIcon(entity.getUuid()));
     }
 
-    /** Después de dibujar el nombre, se añade el hexágono a su derecha. */
+    /** Después de dibujar el nombre, se añade el hexágono encima (solo si está hablando). */
     @Inject(
             method = "renderLabelIfPresent(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
             at = @At("TAIL"))

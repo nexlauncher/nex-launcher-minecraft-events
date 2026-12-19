@@ -422,7 +422,8 @@ public class VoiceScreen extends Screen {
     @Override
     public boolean keyPressed(KeyInput input) {
         if (NexVozClient.openMenu.matchesKey(input)) {
-            close();
+            // Lo cierra NexVozClient en el siguiente tick, ignorando la autorrepetición de la tecla.
+            NexVozClient.menuKeyPressedInScreen();
             return true;
         }
         return super.keyPressed(input);

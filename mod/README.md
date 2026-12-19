@@ -5,7 +5,8 @@ más fuerte cuanto más cerca están y desde la dirección en la que están (son
 
 ![Hablando](../docs/11-voz-hablando.png)
 
-- **Hexágono azul encima del nick** (en la esquina, sin símbolo) de quien está hablando; cuando hablas tú aparece en tu pantalla, abajo a la izquierda.
+- **Hexágono celeste brillante encima del nick** de quien está hablando (liso, sin símbolo y con un halo; se ve igual de día y de noche).
+  Cuando no habla no aparece nada. Cuando hablas tú, el hexágono sale en tu pantalla, abajo a la izquierda.
 - **Mini menú** (tecla **V**) para silenciar a personas, ajustar el volumen de cada una, silenciar tu micro, ensordecerte,
   elegir micrófono y salida, y ajustar la sensibilidad con un medidor en directo.
 - **Activación por voz** o **pulsar para hablar**.
@@ -25,20 +26,19 @@ más fuerte cuanto más cerca están y desde la dirección en la que están (son
 | **N** | Ensordecerte (no oyes a nadie y no te llega audio) |
 | **B** | Pulsar para hablar (solo en ese modo) |
 
-Se pueden cambiar en *Opciones → Controles → Chat de voz (Nex Voz)*.
+Se pueden cambiar en *Opciones → Controles → Chat de voz (Nex Voz)*. Mantener pulsada V, M o N cuenta como una sola pulsación.
 
 ## Iconos
 
 | Icono | Dónde | Significado |
 |---|---|---|
-| ![](src/main/resources/assets/nexvoz/textures/icon/nametag_speaking.png) | Encima del nick | Está hablando |
-| ![](src/main/resources/assets/nexvoz/textures/icon/nametag_muted.png) | Encima del nick | Lo has silenciado tú |
+| ![](src/main/resources/assets/nexvoz/textures/icon/nametag_speaking.png) | Encima del nick | Está hablando (si no habla, no aparece nada) |
 | ![](src/main/resources/assets/nexvoz/textures/icon/speaking.png) | Tu pantalla / menú | Estás hablando (en el menú: esa persona está hablando) |
 | ![](src/main/resources/assets/nexvoz/textures/icon/muted.png) | Menú | Lo has silenciado tú |
 | ![](src/main/resources/assets/nexvoz/textures/icon/mic_off.png) | Tu pantalla / menú | Micrófono silenciado |
 | ![](src/main/resources/assets/nexvoz/textures/icon/deafened.png) | Tu pantalla / menú | Ensordecido |
 
-Al pulsar **Silenciar** en el menú, esa persona deja de oírse y su hexágono pasa a gris:
+Al pulsar **Silenciar** en el menú, esa persona deja de oírse y ya no le aparece el hexágono aunque hable:
 
 ![Silenciado](../docs/14-voz-silenciado.png)
 

@@ -33,7 +33,7 @@ los controla desde un JSON remoto y el jugador solo elige el evento y pulsa **JU
 | **Skins** | Visor 3D con animaciones (quieto, caminar, correr, volar). Sube un PNG (arrastrándolo o eligiéndolo) o copia la skin de cualquier jugador por su nombre. Detecta el modelo clásico o delgado, cambia la capa y guarda skins en una biblioteca local. Con cuenta Microsoft se aplica de verdad a tu cuenta mediante la API oficial de Minecraft. |
 | **Diagnóstico** | Consola en vivo con filtros, búsqueda, copiado y apertura automática si el juego falla. |
 | **Ajustes** | RAM (con la recomendada por el evento), resolución, pantalla completa, argumentos JVM, Java personalizado, reparar instalación y qué hacer al iniciar (ocultar, mantener o cerrar). |
-| **Chat de voz** | Mod propio **Nex Voz** (Fabric 1.21.11): voz por proximidad con sonido 3D, hexágono azul encima del nick de quien habla y mini menú para silenciar personas, tu micro o ensordecerte. Ver [abajo](#chat-de-voz-por-proximidad-nex-voz). |
+| **Chat de voz** | Mod propio **Nex Voz** (Fabric 1.21.11): voz por proximidad con sonido 3D, hexágono celeste encima del nick de quien habla y mini menú para silenciar personas, tu micro o ensordecerte. Ver [abajo](#chat-de-voz-por-proximidad-nex-voz). |
 
 ## Chat de voz por proximidad (Nex Voz)
 
@@ -42,7 +42,7 @@ La carpeta [`mod/`](mod/README.md) contiene **Nex Voz**, un mod de Fabric para M
 ![Hablando](docs/11-voz-hablando.png)
 
 - Oyes a quien está cerca (48 bloques por defecto), más fuerte cuanto más cerca y desde su dirección.
-- **Hexágono azul encima del nick** (en la esquina, sin símbolo) de quien habla; tu propio estado aparece abajo a la izquierda.
+- **Hexágono celeste brillante encima del nick** de quien habla (liso, sin símbolo); si no habla, no aparece nada. Tu propio estado sale abajo a la izquierda.
 - **Mini menú (V):** silenciar a jugadores, volumen por jugador, silenciar tu micro (**M**), ensordecerte (**N**),
   activación por voz o pulsar para hablar (**B**), elegir micrófono/salida y ajustar la sensibilidad con un medidor.
 - Usa la conexión normal de Minecraft: no hay que abrir puertos.

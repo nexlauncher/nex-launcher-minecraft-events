@@ -25,6 +25,9 @@ public class NexVozClient implements ClientModInitializer {
     public static KeyBinding toggleMic;
     public static KeyBinding toggleDeafen;
     public static KeyBinding pushToTalk;
+    private static ToggleKey menuToggle;
+    private static ToggleKey micToggle;
+    private static ToggleKey deafenToggle;
 
     @Override
     public void onInitializeClient() {
@@ -34,6 +37,9 @@ public class NexVozClient implements ClientModInitializer {
         toggleMic = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.nexvoz.mute", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY));
         toggleDeafen = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.nexvoz.deafen", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORY));
         pushToTalk = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.nexvoz.push_to_talk", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
+        menuToggle = new ToggleKey(openMenu);
+        micToggle = new ToggleKey(toggleMic);
+        deafenToggle = new ToggleKey(toggleDeafen);
 
         ClientPlayNetworking.registerGlobalReceiver(HelloS2C.ID, (payload, ctx) -> VoiceClient.onHello(payload));
         ClientPlayNetworking.registerGlobalReceiver(PlayersS2C.ID, (payload, ctx) -> VoiceClient.onPlayers(payload));
@@ -42,14 +48,20 @@ public class NexVozClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> VoiceClient.shutdown());
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openMenu.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new VoiceScreen());
+            if (menuToggle.poll(client)) {
+                if (client.currentScreen instanceof VoiceScreen screen) screen.close();
+                else if (client.currentScreen == null) client.setScreen(new VoiceScreen());
             }
-            while (toggleMic.wasPressed()) VoiceClient.toggleMicMuted();
-            while (toggleDeafen.wasPressed()) VoiceClient.toggleDeafened();
+            if (micToggle.poll(client)) VoiceClient.toggleMicMuted();
+            if (deafenToggle.poll(client)) VoiceClient.toggleDeafened();
             VoiceClient.tick(client, pushToTalk.isPressed());
         });
 
         HudElementRegistry.addLast(Identifier.of(NexVoz.MOD_ID, "status"), new VoiceHud());
+    }
+
+    /** El menú está abierto y se ha pulsado su tecla: se cierra en el siguiente tick (sin repetir). */
+    public static void menuKeyPressedInScreen() {
+        menuToggle.press();
     }
 }
