@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "nexvoz",
+  "version": "${version}",
+  "name": "Nex Voz",
+  "description": "Chat de voz por proximidad.",
+  "authors": [
+    "Nex"
+  ],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.nex.voz.NexVoz"
+    ],
+    "client": [
+      "com.nex.voz.client.NexVozClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    {
+      "config": "nexvoz.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "icon": "assets/nexvoz/icon.png",
+  "contact": {
+    "sources": "https://github.com/nexlauncher/nex-launcher-minecraft-events"
+  }
+}

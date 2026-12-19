@@ -15,6 +15,7 @@ on:
       - 'examples/**'
       - '.github/**'
       - 'panel/**'
+      - 'mod/**'
   workflow_dispatch:
 
 permissions:

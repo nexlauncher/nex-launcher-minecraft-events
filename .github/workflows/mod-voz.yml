@@ -1,0 +1,75 @@
+# Compila y prueba el mod de voz (mod/) y, en main, publica su .jar en una release propia.
+#   · Etiqueta nexvoz-v<mod_version> (de mod/gradle.properties); sube la versión para publicar otra.
+#   · La release NO se marca como «última»: las actualizaciones del launcher siguen usando la suya.
+#   · Una versión ya publicada no se sobrescribe (el SHA-1 guardado en el panel sigue siendo válido).
+name: Mod de voz (Nex Voz)
+
+on:
+  push:
+    branches: [main]
+    paths: ['mod/**', '.github/workflows/mod-voz.yml']
+  pull_request:
+    paths: ['mod/**', '.github/workflows/mod-voz.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mod-voz-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mod
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar y probar
+        run: ./gradlew build --no-daemon
+
+      - name: Preparar el .jar
+        id: jar
+        run: |
+          V=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          ASSET="nexvoz-$V-mc$MC.jar"
+          cp "build/libs/nexvoz-$V+mc$MC.jar" "$ASSET"
+          sha1sum "$ASSET"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "mc=$MC" >> "$GITHUB_OUTPUT"
+          echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.jar.outputs.asset }}
+          path: mod/${{ steps.jar.outputs.asset }}
+
+      - name: Publicar la release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="nexvoz-v${{ steps.jar.outputs.version }}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "La release $TAG ya existe: no se sobrescribe. Sube mod_version para publicar otra."
+            exit 0
+          fi
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/${{ steps.jar.outputs.asset }}"
+          gh release create "$TAG" "${{ steps.jar.outputs.asset }}" \
+            --target "$GITHUB_SHA" --latest=false \
+            --title "Nex Voz ${{ steps.jar.outputs.version }} (Minecraft ${{ steps.jar.outputs.mc }})" \
+            --notes "Chat de voz por proximidad para Fabric ${{ steps.jar.outputs.mc }}. Va en el servidor y en los jugadores, junto con Fabric API.
+
+          Para el launcher, añade este enlace en los mods del evento (con loader \`fabric\`):
+          $URL"

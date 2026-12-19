@@ -33,6 +33,30 @@ los controla desde un JSON remoto y el jugador solo elige el evento y pulsa **JU
 | **Skins** | Visor 3D con animaciones (quieto, caminar, correr, volar). Sube un PNG (arrastrándolo o eligiéndolo) o copia la skin de cualquier jugador por su nombre. Detecta el modelo clásico o delgado, cambia la capa y guarda skins en una biblioteca local. Con cuenta Microsoft se aplica de verdad a tu cuenta mediante la API oficial de Minecraft. |
 | **Diagnóstico** | Consola en vivo con filtros, búsqueda, copiado y apertura automática si el juego falla. |
 | **Ajustes** | RAM (con la recomendada por el evento), resolución, pantalla completa, argumentos JVM, Java personalizado, reparar instalación y qué hacer al iniciar (ocultar, mantener o cerrar). |
+| **Chat de voz** | Mod propio **Nex Voz** (Fabric 1.21.11): voz por proximidad con sonido 3D, hexágono azul junto al nick de quien habla y mini menú para silenciar personas, tu micro o ensordecerte. Ver [abajo](#chat-de-voz-por-proximidad-nex-voz). |
+
+## Chat de voz por proximidad (Nex Voz)
+
+La carpeta [`mod/`](mod/README.md) contiene **Nex Voz**, un mod de Fabric para Minecraft 1.21.11 con chat de voz por proximidad.
+
+![Hablando](docs/11-voz-hablando.png)
+
+- Oyes a quien está cerca (48 bloques por defecto), más fuerte cuanto más cerca y desde su dirección.
+- **Hexágono azul junto al nick** de quien habla; tu propio estado aparece abajo a la izquierda.
+- **Mini menú (V):** silenciar a jugadores, volumen por jugador, silenciar tu micro (**M**), ensordecerte (**N**),
+  activación por voz o pulsar para hablar (**B**), elegir micrófono/salida y ajustar la sensibilidad con un medidor.
+- Usa la conexión normal de Minecraft: no hay que abrir puertos.
+
+| Jugadores | Ajustes |
+|---|---|
+| ![Jugadores](docs/12-voz-jugadores.png) | ![Ajustes](docs/13-voz-ajustes.png) |
+
+**Activarlo en NOVA CRAFT:**
+
+1. **Servidor:** tiene que ser Fabric 1.21.11, con [Fabric API](https://modrinth.com/mod/fabric-api) y el `.jar` de Nex Voz en `mods/`.
+2. **Launcher (panel):** en el evento pon el loader en `fabric` y añade los mods `fabric-api` y el enlace al `.jar` de la release `nexvoz-v…`.
+
+Instrucciones completas, configuración del servidor, comandos y cómo compilarlo: [mod/README.md](mod/README.md).
 
 ## Requisitos
 
@@ -209,6 +233,8 @@ src/
       store.js       ajustes persistentes
   renderer/          interfaz (HTML/CSS/JS sin frameworks, fuentes incluidas)
     vendor/          skinview3d (visor 3D de skins, licencia MIT)
+mod/                 Nex Voz: mod de chat de voz por proximidad (Fabric 1.21.11, Gradle)
+panel/               panel de administración (Cloudflare Workers)
 ```
 
 Datos del jugador: `%APPDATA%\.nexlauncher` (Windows), `~/Library/Application Support/.nexlauncher` (macOS), `~/.config/.nexlauncher` (Linux).

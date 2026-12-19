@@ -66,7 +66,10 @@
         "dmg"
       ],
       "category": "public.app-category.games",
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "El chat de voz de Minecraft (Nex Voz) usa el micr\u00f3fono para que los jugadores cercanos te oigan."
+      }
     },
     "linux": {
       "target": [
