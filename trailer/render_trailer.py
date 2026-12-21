@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Trailer del logo: las serpientes giran alrededor de la estrella hasta llegar
-al medio y se van cada una por un lado.
+"""Trailer del logo: las serpientes giran un poco alrededor de la estrella y,
+al quedar en horizontal, salen en línea recta cada una por su lado.
 
 Uso:
     python3 render_trailer.py logo-original.png trailer-serpientes.mp4
@@ -25,20 +25,20 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 # ───────────────────────── Ajustes ─────────────────────────
 W, H = 1920, 1080
 FPS = 60
-DUR = 8.0             # duración total (s)
+DUR = 6.0             # duración total (s)
 S = 2.0               # escala de la imagen original en el vídeo
 GAMMA = 2.2
 
 T_FADE_IN = 0.6       # aparición desde negro
-T_ORBIT0 = 0.9        # empiezan a girar
-T_ORBIT = 2.6         # duración del giro (acelerando)
-TURNS = 1             # vueltas completas antes de llegar al medio
-EXIT_ANGLE = 90       # desde el medio siguen girando estos grados mientras se abren hacia su lado
+T_ORBIT0 = 0.8        # empiezan a girar
+T_ORBIT = 1.7         # duración del giro (media vuelta, hasta quedar en horizontal)
+DASH_AT = 0.88        # en qué punto del giro salen disparadas (0..1)
+T_OUT = 0.6           # lo que tardan en salir del encuadre en línea recta
 T_FADE_OUT = 0.8      # fundido a negro final
 SHUTTER = 0.6         # fracción del fotograma con desenfoque de movimiento
 SHARPEN = 0.6         # nitidez extra al ampliar (0 = nada)
 
-T_RELEASE = T_ORBIT0 + T_ORBIT          # llegan al medio y se sueltan
+T_RELEASE = T_ORBIT0 + DASH_AT * T_ORBIT   # salen hacia los lados
 
 
 # ───────────────────────── Utilidades ─────────────────────────
@@ -260,7 +260,7 @@ def camera(t):
 
 def star_glow(t):
     """Intensidad del brillo de la estrella y escala del latido."""
-    base = 0.45 * smoothstep((t - T_ORBIT0) / T_ORBIT) ** 2
+    base = 0.45 * smoothstep((t - T_ORBIT0) / (T_RELEASE - T_ORBIT0)) ** 2
     d = t - T_RELEASE
     flash = 0.0
     if d > 0:
@@ -276,58 +276,55 @@ def brightness(t):
     return ease_out_cubic(t / T_FADE_IN) * (1 - smoothstep((t - (DUR - T_FADE_OUT)) / T_FADE_OUT))
 
 
-class Snake:
-    """Gira con la estrella y, al llegar al medio, se abre en espiral hacia su lado."""
+def ease_in_out_cubic(x):
+    x = clamp01(x)
+    return 4 * x ** 3 if x < 0.5 else 1 - (-2 * x + 2) ** 3 / 2
 
-    def __init__(self, sp, o, phi1, omega1):
+
+class Snake:
+    """Gira con la estrella hasta quedar en horizontal y sale recta por su lado."""
+
+    def __init__(self, sp, o, rot):
         self.sp = sp
         self.o = o
-        self.off = np.array([sp.cx - o[0], sp.cy - o[1]])
-        self.d = float(np.hypot(*self.off))
-        self.phi1 = phi1
-        dphi = math.radians(EXIT_ANGLE)
-        # misma velocidad de giro al soltarse que la que llevaban
-        self.t_exit = 3 * dphi / omega1
-        self.dphi = dphi
-        # radio final: la serpiente entera fuera del encuadre (en horizontal)
-        a_end = math.atan2(self.off[1], self.off[0]) + phi1 + dphi
-        self.r_out = (W / 2 / S + sp.radius + 15) / (self.d * max(0.3, abs(math.cos(a_end))))
+        self.rot = rot
+        off = np.array([sp.cx - o[0], sp.cy - o[1]])
+        c, s = math.cos(rot), math.sin(rot)
+        x_end = c * off[0] - s * off[1]          # dónde queda tras el giro
+        self.dir = 1.0 if x_end > 0 else -1.0    # sale por ese lado
+        # distancia hasta quedar entera fuera del encuadre
+        self.dist = W / 2 / S + sp.radius + 15 - abs(x_end)
 
     def state(self, t):
-        """Ángulo de giro φ y radio relativo r en el instante t."""
-        if t <= T_ORBIT0:
-            return 0.0, 1.0
-        if t <= T_RELEASE:
-            u = (t - T_ORBIT0) / T_ORBIT
-            return self.phi1 * u * u, 1.0
-        u = min(1.0, (t - T_RELEASE) / self.t_exit)
-        phi = self.phi1 + self.dphi * (1 - (1 - u) ** 3)
-        r = 1 + (self.r_out - 1) * u * u
-        if t - T_RELEASE > self.t_exit:   # ya fuera: sigue alejándose
-            r = self.r_out * (1 + 3 * (t - T_RELEASE - self.t_exit))
-        return phi, r
+        """Ángulo de giro y desplazamiento horizontal en el instante t."""
+        phi = self.rot * ease_in_out_cubic((t - T_ORBIT0) / T_ORBIT)
+        tau = t - T_RELEASE
+        if tau <= 0:
+            return phi, 0.0
+        u = tau / T_OUT
+        if u <= 1:
+            dx = self.dist * u ** 2.5
+        else:                                    # ya fuera: sigue alejándose
+            dx = self.dist * (1 + 2.5 * (u - 1))
+        return phi, self.dir * dx
 
     def matrix(self, t):
         ox, oy = self.o
-        phi, r = self.state(t)
-        c, s = math.cos(phi), math.sin(phi)
-        px = ox + r * (c * self.off[0] - s * self.off[1])
-        py = oy + r * (s * self.off[0] + c * self.off[1])
-        sp = self.sp
-        return mat_t(px, py) @ mat_r(phi) @ mat_t(-sp.cx, -sp.cy)
+        phi, dx = self.state(t)
+        return mat_t(dx, 0) @ mat_t(ox, oy) @ mat_r(phi) @ mat_t(-ox, -oy)
 
 
 def render(src, out, preview=None):
     star, a, b, o = load_pieces(src)
     ocx, ocy = o
 
-    # "El medio": la serpiente de la derecha llega abajo del todo (y la otra arriba).
+    # Media vuelta (sentido horario): la serpiente de la derecha pasa por abajo
+    # y queda en horizontal a la izquierda de la estrella (y la otra, a la derecha).
     right = a if a.cx > b.cx else b
     a0 = math.atan2(right.cy - ocy, right.cx - ocx)
-    phi1 = (math.pi / 2 - a0) % (2 * math.pi) + TURNS * 2 * math.pi
-    omega1 = 2 * phi1 / T_ORBIT
-    snakes = [Snake(sp, o, phi1, omega1) for sp in (a, b)]
-    print(f"giro total {math.degrees(phi1):.0f}°, velocidad al soltarse {math.degrees(omega1):.0f}°/s")
+    rot = (math.pi - a0) % (2 * math.pi)
+    snakes = [Snake(sp, o, rot) for sp in (a, b)]
+    print(f"giro {math.degrees(rot):.0f}°, salen en t={T_RELEASE:.2f}s")
 
     glow = gaussian_blur(star.lin, 9 * S) * 0.6 + gaussian_blur(star.lin, 30 * S) * 1.8
     glow_sprite = Sprite.__new__(Sprite)
